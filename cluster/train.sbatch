@@ -7,7 +7,7 @@
 #   sbatch cluster/train.sbatch env.thrust_max=10.0              # extra args go straight to `isaaclab train`
 #
 # The job resumes from its own latest checkpoint if Slurm preempts and requeues it.
-#SBATCH --job-name=vertigo-train
+#SBATCH --job-name=wall-street-train
 #SBATCH --partition=gpu-preempt
 #SBATCH --gpus=1
 #SBATCH --constraint=sm_75|sm_80|sm_86|sm_89|sm_90
@@ -38,7 +38,7 @@ echo "node $(hostname) | $(nvidia-smi --query-gpu=name --format=csv,noheader | h
 # resume after preemption: newest checkpoint from an earlier attempt of this same run
 RESUME_ARGS=()
 ITERS_LEFT=$MAX_ITERS
-LATEST=$(ls -v logs/rsl_rl/vertigo_wall_climb/*_"$RUN_NAME"/model_*.pt 2>/dev/null | tail -1 || true)
+LATEST=$(ls -v logs/rsl_rl/wall_street_wall_climb/*_"$RUN_NAME"/model_*.pt 2>/dev/null | tail -1 || true)
 if [[ -n "$LATEST" ]]; then
     DONE_ITERS=$(basename "$LATEST" .pt | sed 's/model_//')
     ITERS_LEFT=$(( MAX_ITERS - DONE_ITERS ))

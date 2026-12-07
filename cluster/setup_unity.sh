@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run ON UNITY (login node is fine), from inside the synced project:
-#     cd $UNITY_DIR/vertigo_rl && bash cluster/setup_unity.sh
+#     cd $UNITY_DIR/wall_street_rl && bash cluster/setup_unity.sh
 #
 # One-time setup (safe to re-run): installs uv, clones Isaac Lab at the tested commit next to this project,
 # and builds the Python environment (.venv). Takes ~10-20 min the first time (downloads ~6 GB).
@@ -48,7 +48,7 @@ if [[ "$TORCH_CUDA" == "cu130" ]]; then
 else
     uv sync
 fi
-uv run --no-sync python -c "import torch, isaaclab, vertigo_rl; print('torch', torch.__version__, '| imports OK')"
+uv run --no-sync python -c "import torch, isaaclab, wall_street_rl; print('torch', torch.__version__, '| imports OK')"
 
 mkdir -p "$PROJECT/cluster/slurm_out"
 echo

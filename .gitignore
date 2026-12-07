@@ -1,0 +1,9 @@
+# training output (checkpoints, TensorBoard logs, recorded videos)
+logs/
+outputs/
+
+# Python / tool caches
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/

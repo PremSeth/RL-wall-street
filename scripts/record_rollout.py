@@ -26,15 +26,23 @@ import sys  # noqa: E402
 
 sys.argv = sys.argv[:1] + overrides  # Hydra overrides such as env.use_wheel_encoders=True
 
+from typing import TYPE_CHECKING, cast  # noqa: E402
+
 import gymnasium as gym  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-import vertigo_rl.tasks  # noqa: E402,F401
 from isaaclab.utils.math import quat_apply  # noqa: E402
+
 from isaaclab_tasks.utils import resolve_task_config  # noqa: E402
 
-TASK = "VertigoRl-Wall-Climb-Vertigo-Direct"
+import wall_street_rl.tasks  # noqa: E402,F401
+
+if TYPE_CHECKING:  # type-only imports: nothing extra is loaded before the simulator starts
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env import WallClimbEnv
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env_cfg import WallClimbEnvCfg
+
+TASK = "WallStreet-Wall-Climb-Direct"
 
 
 @torch.inference_mode()
@@ -77,6 +85,7 @@ def record(env, policy, start_mode: int) -> dict:
 
 def main():
     env_cfg, _ = resolve_task_config(TASK, "")
+    env_cfg = cast("WallClimbEnvCfg", env_cfg)  # resolve_task_config is typed generically
     env_cfg.scene.num_envs = 1
     env_cfg.seed = args_cli.seed
     args_cli.device = env_cfg.sim.device
@@ -84,7 +93,8 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     with launch_simulation(env_cfg, args_cli):
         env = gym.make(TASK, cfg=env_cfg)
-        policy = torch.jit.load(args_cli.policy, map_location=env.unwrapped.device).eval()
+        u = cast("WallClimbEnv", env.unwrapped)
+        policy = torch.jit.load(args_cli.policy, map_location=u.device).eval()
         for name, mode in (("floor", 0), ("wall", 1)):
             data = record(env, policy, mode)
             np.savez(out_dir / f"{name}.npz", **data)

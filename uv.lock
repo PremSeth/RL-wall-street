@@ -6045,7 +6045,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vertigo-rl"
+name = "wall-street-rl"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 from matplotlib.animation import FFMpegWriter, FuncAnimation  # noqa: E402
 from matplotlib.patches import Circle, FancyArrow, Polygon, Rectangle  # noqa: E402
 
-# robot geometry (must match scripts/make_vertigo_urdf.py)
+# robot geometry (must match scripts/make_wall_street_urdf.py)
 BODY_L, BODY_T = 0.36, 0.06
 WHEEL_R, WHEEL_X = 0.06, 0.15
 PROP_X, PROP_Z, PROP_R = 0.11, 0.07, 0.09
@@ -73,7 +73,7 @@ class Panel:
         fx, up = unit(d["pitch"][k]), unit(d["up"][k])
         hl, ht = BODY_L / 2, BODY_T / 2
         self.body.set_xy([c + sx * hl * fx + sz * ht * up for sx, sz in ((1, 1), (1, -1), (-1, -1), (-1, 1))])
-        for w, sx in zip(self.wheels, (1, -1)):
+        for w, sx in zip(self.wheels, (1, -1), strict=False):
             w.center = tuple(c + sx * WHEEL_X * fx)
         self.trail.set_data(d["x"][: k + 1], d["z"][: k + 1])
         for a in self.arrows:
@@ -121,7 +121,8 @@ def main():
     fig.suptitle("Side view.  Arrows = force each propeller puts on the robot (orange = front, green = rear; "
                  "length = thrust)", fontsize=10)
     panels = [Panel(axes[row][col], data[(r, s)], f"{lab}  |  {stitle}")
-              for row, (s, stitle) in enumerate(STARTS) for col, (r, lab) in enumerate(zip(args.runs, labels))]
+              for row, (s, stitle) in enumerate(STARTS)
+              for col, (r, lab) in enumerate(zip(args.runs, labels, strict=False))]
     dt = float(next(iter(data.values()))["dt"])
     steps = max(len(d["x"]) for d in data.values())
     stride = max(1, round(1 / (args.fps * dt)))  # real time
@@ -144,7 +145,7 @@ def main():
     fig, axes = plt.subplots(3, 2, figsize=(13, 9), sharex=True)
     styles = ["-", "--", ":"]
     for col, (s, stitle) in enumerate(STARTS):
-        for (r, lab), ls in zip(zip(args.runs, labels), styles):
+        for (r, lab), ls in zip(zip(args.runs, labels, strict=False), styles, strict=False):
             d = data[(r, s)]
             t = np.arange(len(d["x"])) * dt
             axes[0][col].plot(t, d["z"], ls, color="k", label=lab)

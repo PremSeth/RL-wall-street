@@ -7,7 +7,7 @@ source "$HERE/unity.env"
 PROJECT="$(dirname "$HERE")"
 
 mkdir -p "$PROJECT/logs" "$PROJECT/cluster/slurm_out"
-rsync -avz "$UNITY_SSH:$UNITY_DIR/vertigo_rl/logs/" "$PROJECT/logs/"
-rsync -avz "$UNITY_SSH:$UNITY_DIR/vertigo_rl/cluster/slurm_out/" "$PROJECT/cluster/slurm_out/" || true
+rsync -avz "$UNITY_SSH:$UNITY_DIR/wall_street_rl/logs/" "$PROJECT/logs/"
+rsync -avz "$UNITY_SSH:$UNITY_DIR/wall_street_rl/cluster/slurm_out/" "$PROJECT/cluster/slurm_out/" || true
 echo
 echo "Logs are in $PROJECT/logs. View with:  uv run tensorboard --logdir logs/rsl_rl"

@@ -1,4 +1,4 @@
-"""Physics sanity checks for the Vertigo wall-climb task (run before burning training/cluster hours).
+"""Physics sanity checks for the Wall Street wall-climb task (run before burning training/cluster hours).
 
 Runs scripted (non-learned) commands and checks the robot does what physics says it should. Actions are the
 force each propeller should put on the robot, in the body x-z plane: [front_fx, front_fz, rear_fx, rear_fz].
@@ -28,13 +28,20 @@ import sys  # noqa: E402
 
 sys.argv = sys.argv[:1]  # resolve_task_config re-parses sys.argv with Hydra; our flags are already consumed
 
+from typing import TYPE_CHECKING, cast  # noqa: E402
+
 import gymnasium as gym  # noqa: E402
 import torch  # noqa: E402
 
-import vertigo_rl.tasks  # noqa: E402,F401
 from isaaclab_tasks.utils import resolve_task_config  # noqa: E402
 
-TASK = "VertigoRl-Wall-Climb-Vertigo-Direct"
+import wall_street_rl.tasks  # noqa: E402,F401
+
+if TYPE_CHECKING:  # type-only imports: nothing extra is loaded before the simulator starts
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env import WallClimbEnv
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env_cfg import WallClimbEnvCfg
+
+TASK = "WallStreet-Wall-Climb-Direct"
 
 
 def push(fx: float, fz: float, magnitude: float) -> list[float]:
@@ -59,6 +66,7 @@ def run_phase(env, action: list[float], seconds: float) -> dict[str, torch.Tenso
 
 def main():
     env_cfg, _ = resolve_task_config(TASK, "")
+    env_cfg = cast("WallClimbEnvCfg", env_cfg)  # resolve_task_config is typed generically
     env_cfg.scene.num_envs = args_cli.num_envs
     env_cfg.episode_length_s = 60.0  # no timeouts during the checks
     env_cfg.airborne_time_limit = 1e3  # no "flying" terminations: we want to watch the robot fall
@@ -66,7 +74,7 @@ def main():
 
     with launch_simulation(env_cfg, args_cli):
         env = gym.make(TASK, cfg=env_cfg)
-        u = env.unwrapped
+        u = cast("WallClimbEnv", env.unwrapped)  # gym.make is typed as a generic Env
         weight = 2.0 * 9.81
         print(f"[smoke] obs {env.observation_space}, critic {u.state_space}, actions {env.action_space}")
         print(f"[smoke] thrust_max per prop = {u.cfg.thrust_max:.1f} N, robot weight = {weight:.1f} N")
@@ -116,7 +124,10 @@ def main():
         r = run_phase(env, push(1.0, -0.3, 0.3) * 2, 0.5)
         dx = (r["end"][:, 0] - r["start"][:, 0]).mean().item()
         z_end = r["end"][:, 2].mean().item()
-        results["forward thrust rolls on floor"] = (dx > 0.1 and z_end < 0.1, f"dx={dx:+.2f} m in 0.5 s, z={z_end:.3f} m")
+        results["forward thrust rolls on floor"] = (
+            dx > 0.1 and z_end < 0.1,
+            f"dx={dx:+.2f} m in 0.5 s, z={z_end:.3f} m",
+        )
 
         # 5) tilt wrap: target 170 deg, then -170 deg -> joint should go to +190 deg, not swing back to -170
         reset(start_mode=0)

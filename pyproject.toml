@@ -8,9 +8,9 @@ requires = ["uv_build>=0.12.6,<0.13"]
 build-backend = "uv_build"
 
 [project]
-name = "vertigo_rl"
+name = "wall_street_rl"
 version = "0.1.0"
-description = "Isaac Lab environments for vertigo_rl."
+description = "Isaac Lab environments for wall_street_rl."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.entry-points."isaaclab.tasks"]
-vertigo_rl = "vertigo_rl.tasks"
+wall_street_rl = "wall_street_rl.tasks"
 
 [project.optional-dependencies]
 all = ["isaaclab-dev[all]"]
@@ -99,7 +99,7 @@ override-dependencies = [
 "torchvision" = { index = "pytorch-cu130" }
 
 [tool.uv.build-backend]
-module-name = "vertigo_rl"
+module-name = "wall_street_rl"
 
 [tool.ruff]
 line-length = 120
@@ -109,7 +109,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["vertigo_rl"]
+known-first-party = ["wall_street_rl"]
 section-order = [
     "future",
     "standard-library",
@@ -123,7 +123,7 @@ section-order = [
 ]
 
 [tool.ruff.lint.isort.sections]
-isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
+isaaclab = ["isaaclab", "isaaclab_isaacsim", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
 "isaaclab-rl" = ["isaaclab_rl"]
 "isaaclab-tasks" = ["isaaclab_tasks"]
 "isaaclab-assets" = ["isaaclab_assets"]

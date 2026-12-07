@@ -7,15 +7,15 @@
 
 import gymnasium as gym
 
-import vertigo_rl.tasks  # noqa: F401
+import wall_street_rl.tasks  # noqa: F401
 
 
 def test_task_registrations():
     """The project tasks must expose valid environment and agent entry points."""
     expected = {
-        "VertigoRl-Wall-Climb-Vertigo-Direct": {
-            "entry_point": "vertigo_rl.tasks.wall_climb_direct.config.vertigo.env:WallClimbEnv",
-            "env_cfg_entry_point": "vertigo_rl.tasks.wall_climb_direct.config.vertigo.env_cfg:WallClimbEnvCfg",
+        "WallStreet-Wall-Climb-Direct": {
+            "entry_point": "wall_street_rl.tasks.wall_climb_direct.config.wall_street.env:WallClimbEnv",
+            "env_cfg_entry_point": "wall_street_rl.tasks.wall_climb_direct.config.wall_street.env_cfg:WallClimbEnvCfg",
             "default_agent": "rsl_rl",
         },
     }

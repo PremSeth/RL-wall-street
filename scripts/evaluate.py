@@ -9,12 +9,11 @@ Push direction is the direction of the force a propeller puts on the robot, in t
   -90 deg = backward, 180 deg = away from the surface.
 
 Usage (after `isaaclab play` has exported the policy once):
-    uv run python scripts/evaluate.py --policy logs/rsl_rl/vertigo_wall_climb/<run>/exported/policy.pt
+    uv run python scripts/evaluate.py --policy logs/rsl_rl/wall_street_wall_climb/<run>/exported/policy.pt
 Pass the same env.* overrides the policy was trained with, e.g. env.use_wheel_encoders=True.
 """
 
 import argparse
-import math
 
 from isaaclab.app import add_launcher_args, launch_simulation
 
@@ -29,13 +28,20 @@ import sys  # noqa: E402
 # resolve_task_config re-parses sys.argv with Hydra: keep only config overrides such as env.use_wheel_encoders=True
 sys.argv = sys.argv[:1] + overrides
 
+from typing import TYPE_CHECKING, cast  # noqa: E402
+
 import gymnasium as gym  # noqa: E402
 import torch  # noqa: E402
 
-import vertigo_rl.tasks  # noqa: E402,F401
 from isaaclab_tasks.utils import resolve_task_config  # noqa: E402
 
-TASK = "VertigoRl-Wall-Climb-Vertigo-Direct"
+import wall_street_rl.tasks  # noqa: E402,F401
+
+if TYPE_CHECKING:  # type-only imports: nothing extra is loaded before the simulator starts
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env import WallClimbEnv
+    from wall_street_rl.tasks.wall_climb_direct.config.wall_street.env_cfg import WallClimbEnvCfg
+
+TASK = "WallStreet-Wall-Climb-Direct"
 PHASES = ("floor", "flipping", "climbing", "holding")
 
 
@@ -88,12 +94,13 @@ def run_episodes(env, policy, start_mode: int) -> dict:
 
 def main():
     env_cfg, _ = resolve_task_config(TASK, "")
+    env_cfg = cast("WallClimbEnvCfg", env_cfg)  # resolve_task_config is typed generically
     env_cfg.scene.num_envs = args_cli.num_envs
     args_cli.device = env_cfg.sim.device
 
     with launch_simulation(env_cfg, args_cli):
         env = gym.make(TASK, cfg=env_cfg)
-        u = env.unwrapped
+        u = cast("WallClimbEnv", env.unwrapped)  # gym.make is typed as a generic Env
         policy = torch.jit.load(args_cli.policy, map_location=u.device).eval()
         print(f"\n================ evaluation ({u.num_envs} robots per start) ================")
         print(f"thrust_max = {u.cfg.thrust_max:.1f} N per prop, robot weight = {2.0 * 9.81:.1f} N")

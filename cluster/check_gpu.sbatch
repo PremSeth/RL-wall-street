@@ -1,7 +1,7 @@
 #!/bin/bash
 # Quick (~5 min) test job: is the GPU usable, and does the simulation behave? Run this before any training.
 #     sbatch cluster/check_gpu.sbatch        then:  cat cluster/slurm_out/check-<jobid>.out
-#SBATCH --job-name=vertigo-check
+#SBATCH --job-name=wall-street-check
 #SBATCH --partition=gpu-preempt
 #SBATCH --gpus=1
 #SBATCH --constraint=sm_75|sm_80|sm_86|sm_89|sm_90

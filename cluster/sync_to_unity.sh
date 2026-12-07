@@ -11,9 +11,9 @@ if [[ "$UNITY_DIR" == *CHANGEME* ]]; then
     exit 1
 fi
 
-ssh "$UNITY_SSH" "mkdir -p '$UNITY_DIR/vertigo_rl'"
+ssh "$UNITY_SSH" "mkdir -p '$UNITY_DIR/wall_street_rl'"
 rsync -avz --delete \
     --exclude '.venv/' --exclude 'logs/' --exclude 'outputs/' --exclude '__pycache__/' --exclude '.git/' --exclude 'cluster/slurm_out/' \
-    "$PROJECT/" "$UNITY_SSH:$UNITY_DIR/vertigo_rl/"
+    "$PROJECT/" "$UNITY_SSH:$UNITY_DIR/wall_street_rl/"
 echo
-echo "Synced to $UNITY_SSH:$UNITY_DIR/vertigo_rl"
+echo "Synced to $UNITY_SSH:$UNITY_DIR/wall_street_rl"
