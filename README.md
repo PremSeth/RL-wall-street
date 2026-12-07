@@ -7,3 +7,7 @@ Training a neural-network controller in simulation (NVIDIA Isaac Sim + Isaac Lab
 CompRobo Fall 2026
 
 Team: Trevor McDonald, Pia Swarup, Aditi Lagisetty, Premkumar Sethumadhavan
+
+## Supervised gimbal pretraining
+
+The [controller imitation experiment](pretraining/README.md) trains the rear and front gimbal commands for the 4 kg chassis-matched controller. It runs independently of the Isaac Lab task.
