@@ -1,5 +1,8 @@
 # Floor travel, wall height and stationary holds
 
+[Watch the 8-second Isaac Sim wall hold (MP4)](results/wall-hold.mp4) · [Wall-hold measurements](wall_hold_results.json) · [Earlier floor and wall navigation results](results/navigation.json)
+
+
 The shared policy sees goal displacement, center-of-mass velocity, pitch, pitch rate, accumulated along-surface error and its previous gimbal commands. It controls both gimbal angles and both thrust magnitudes. The simulator runs the 4 kg chassis, passive wheels and physical actuator model. Navigation episodes begin in the requested starting pose with motors prepositioned and producing trim thrust.
 
 A floor goal specifies signed travel from the starting position in metres. A wall goal specifies the absolute world height of the center of mass. For a stationary wall hold, the policy captures the measured center-of-mass height at reset as its goal. The policy then receives fresh position and velocity measurements. Thrust stays active throughout the episode.
@@ -35,3 +38,5 @@ The selected policy held stationary for all 8,000 physics steps at each test hei
 | 1.962 m | 28.32 mm | 0.82 mm |
 
 These runs used a steady vertical start with pre-spun motors, perfect state measurements and no disturbance. The updated policy also passed the 1.30 m climb. On the 3 m floor move it ended 2.54 cm short and missed the continuous settling criterion. [Raw evaluation metrics](wall_hold_results.json) · [Wall-hold checkpoint](checkpoints/wall_hold.pt) · [Prior navigation checkpoint](checkpoints/navigation.pt).
+
+![Height error over eight seconds at 0.762 m and 1.962 m, comparing the prior navigation policy with the wall-hold policy](results/stationary-holds.png)
