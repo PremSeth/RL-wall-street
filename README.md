@@ -15,3 +15,7 @@ The [controller imitation experiment](pretraining/README.md) trains the rear and
 ## Contact-force reinforcement learning
 
 The [contact RL experiment](contact_rl/README.md) targets 5 N on the floor and 10 N on the wall during the chassis-matched flip-up. It includes separate supervised and actuator-limited RL checkpoints.
+
+## Goal-conditioned navigation and wall holds
+
+The [navigation experiments](goal_rl/README.md) include signed floor travel, absolute wall height commands and examples of holding the robot at its starting height on the wall.
