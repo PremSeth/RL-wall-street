@@ -10,9 +10,128 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="navbar"><div class="nav-inner"><a href="index.html"><img src="assets/logo.svg" alt="RL Wall Street logo"></a><div class="links"><a href="index.html">Home</a><a href="milestones.html" aria-current="page">Milestones</a><a href="results.html">Results</a><a href="approach.html">Approach</a><a href="ethics.html">Risks &amp; Ethics</a><a href="team.html">Team</a></div></div></nav>
+<nav class="navbar"><div class="nav-inner"><a href="index.html"><img src="assets/logo.svg" alt="RL Wall Street logo"></a><div class="links"><a href="index.html">Home</a><a href="milestones.html" aria-current="page">Milestones</a><a href="approach.html">Approach</a><a href="ethics.html">Risks &amp; Ethics</a><a href="team.html">Team</a></div></div></nav>
 <main class="container">
 <h1>Milestones</h1>
+
+<h2>Milestone 2 Update (Dec 7)</h2>
+
+<h3>MVP and Stretch Goals</h3>
+<p>Our MVP is still a policy in simulation that drives the robot on the floor and flips it onto a wall, and our stretch goal is still sim2real on our PIE robot. We changed one part: instead of following a target vector on the floor, the robot now drives to a target point and stops there. Our robot has no brakes, so it needs to plan where it stops, not just match a direction. We are also working on thrust vectoring so we can figure out how to move the robot to a certain point.</p>
+
+<h3>Planned vs. Actual</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Milestone 2 goal</th><th>Status</th><th>Notes</th></tr>
+<tr><td>Floor-to-wall flip works in at least half of floor starts</td><td>Not met</td><td>12% of floor starts landed on the wall. We found and fixed a loophole in the reward and are retraining.</td></tr>
+<tr><td>Robots stop at the commanded height on the wall</td><td>Done, not yet measured</td><td>Climbing more than 30 cm past the commanded height now ends the episode with a penalty.</td></tr>
+<tr><td>Following a target vector on the floor</td><td>Done, changed</td><td>Replaced with driving to a target point, using front-wheel steering.</td></tr>
+<tr><td>Measured thrust, mass, and IR range in the simulator</td><td>Done, changed</td><td>Mass, inertia, thrust, servos, wheels and friction are now measured. We removed the IR sensors from the policy's inputs.</td></tr>
+<tr><td>Robot model from our CAD</td><td>Done, changed</td><td>Every part is placed at its CAD position, but we kept simple shapes because the full CAD model was too slow to simulate.</td></tr>
+<tr><td>Teacher&ndash;student training</td><td>Done, changed</td><td>A neural network copies a hand-tuned flip controller, instead of a teacher that sees the full simulator state.</td></tr>
+<tr><td>Unity cluster working</td><td>Partly</td><td>Our PhysX flip experiments run on Unity. Isaac Lab training still runs on our laptops.</td></tr>
+<tr><td>Scripted tests before every training run</td><td>Done</td><td>15 tests across the wall physics, steering, and flip reward.</td></tr>
+</table>
+</div>
+
+<h3>Set-Up Status</h3>
+<p>Our simulated robot now matches the real one: 2.63 kg, 25.2 N of thrust per propeller, the measured pitch inertia, the real servo specs, and every part placed where it is in our CAD. Before this, the robot was a 2 kg placeholder with 15.7 N of thrust. The front wheels now steer, and the IR sensors are no longer a policy input. Our Isaac Lab training still runs on our laptops, while our PhysX flip experiments run on the Unity cluster.</p>
+
+<h3>Major Components</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Component</th><th>Status</th><th>Current issue</th></tr>
+<tr><td>Robot model with measured physics</td><td>Done</td><td>Motor spin-up time, prop yaw torque, and friction are still estimates.</td></tr>
+<tr><td>Front-wheel steering</td><td>Done</td><td>The steering servo and geometry are placeholders until they are in our CAD.</td></tr>
+<tr><td>Driving to a point (thrust vectoring)</td><td>Working</td><td>The robot gets near the target but struggles with the last 15 cm, because it has to push backward to stop.</td></tr>
+<tr><td>Flip reward in Isaac Lab</td><td>Troubleshooting</td><td>Built on the old placeholder robot. It uses the IR distance to start the flip, which the measured robot no longer has.</td></tr>
+<tr><td>Flip controller trained on contact forces (PhysX)</td><td>Working</td><td>Built for an earlier 4 kg estimate of the robot, and overfits to the actuators it was trained on.</td></tr>
+<tr><td>Replay of trained policies in RViz</td><td>Working</td><td>None known.</td></tr>
+</table>
+</div>
+
+<h3>Results</h3>
+<p>For driving to a point, the robot starts facing a random direction and has to stop within 15 cm of a target 0.5 to 2.5 m away. After 7 minutes of training, tested on 1024 simulated robots:</p>
+<div class="table-wrap">
+<table>
+<tr><th>Measure</th><th>Result</th></tr>
+<tr><td>Stopped within 15 cm of the target</td><td>26%</td></tr>
+<tr><td>Ended within 0.5 m of the target</td><td>79%</td></tr>
+<tr><td>Tipped over, flew, or left the area</td><td>6%</td></tr>
+</table>
+</div>
+
+<p>For the flip controller, in our PhysX simulation we trained a neural network to copy a hand-tuned flip controller, then fine-tuned it to keep the rear wheels pressed on the floor and the front wheels pressed on the wall. Starting from a 5 degree tilt, with realistic actuators:</p>
+<div class="table-wrap">
+<table>
+<tr><th>Policy</th><th>Flips reached vertical</th><th>Both wheel pairs pressed</th><th>Time to flip</th></tr>
+<tr><td>Copied controller</td><td>3 of 3</td><td>13%</td><td>0.91 s</td></tr>
+<tr><td>Fine-tuned on contact forces</td><td>3 of 3</td><td>44%</td><td>1.43 s</td></tr>
+</table>
+</div>
+<img class="full" src="assets/contact_force_flip.png" alt="Three stacked plots over 1.5 seconds comparing the copied controller and the fine-tuned policy during a flip. Top: pitch rises to 90 degrees, in 0.9 s for the copied controller and 1.5 s for the fine-tuned policy. Middle: force on the rear wheels from the floor stays above 5 N for most of the fine-tuned flip but drops to zero repeatedly after 0.7 s for the copied controller. Bottom: force on the front wheels from the wall is spiky for both, but the fine-tuned policy holds it above 10 N from about 1.1 s to the end.">
+<p class="caption">The fine-tuned policy flips more slowly, but keeps the wheels pressed on the floor and wall for more of the flip.</p>
+
+<p>For the flip reward in Isaac Lab, we added a reward for landing the rear wheels on the wall and a penalty for tipping back past vertical. Results from robots starting on the floor:</p>
+<div class="table-wrap">
+<table>
+<tr><th></th><th>Before the landing reward</th><th>With the landing reward (partly trained)</th></tr>
+<tr><td>Pitched past 80 degrees</td><td>43%</td><td>12%</td></tr>
+<tr><td>Landed on the wall</td><td>12%</td><td>0%</td></tr>
+<tr><td>Shot up the wall without landing</td><td>not measured</td><td>57%</td></tr>
+</table>
+</div>
+
+<h3>Reflection</h3>
+<p>Our placeholder robot was further from the real one than we thought. The real props push 25.2 N, not 15.7 N, and the robot weighs 2.63 kg, not 2 kg. We also found that our friction setting never took effect, so every training run before this update used a friction of 1.0 instead of 0.4, which made climbing easier than it should be. Like the IR bug at Milestone 1, this showed us that a setting in the code is not proof the simulation uses it, so we now check values in the running simulator.</p>
+<p>The reward found another shortcut. At Milestone 1 the robot learned to park at the wall. This time, after we added the landing reward, it learned to shoot up the wall balanced on its front wheels without ever landing, because the reward for getting closer to the top of the wall was worth more than landing. We now only reward climbing after the robot has landed, and a scripted test confirms that shooting up the wall earns nothing. Another test showed that from a 60 to 70 degree tilt, a single constant command lands the robot every time, so the end of the flip is physically easy once the reward points the right way.</p>
+<p>Fine-tuning can overfit. Our fine-tuned flip controller kept the wheels pressed much more with the actuators it trained on, but failed to flip with ideal actuators. We need to test every policy on conditions it was not trained on.</p>
+<p>Working on separate parts let us move fast, but they drifted apart: the flip reward and the PhysX controller were built on earlier versions of the robot. We have agreed that the measured robot is now the reference for everything.</p>
+
+<h3>Risks</h3>
+<p>Our biggest risk is running out of time to move the flip work onto the measured robot. Our second risk is that the flip gets harder with realistic physics, since the friction is lower and the robot is heavier, although the real props are also much stronger. Our third risk is that, without the IR sensors, the robot needs a new way to tell when to start the flip.</p>
+
+<h3>Goals for the Final</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Goal</th><th>Difficulty</th><th>If it isn't met</th></tr>
+<tr><td>Move the flip reward onto the measured robot, in the same project as driving to a point</td><td>Realistic</td><td>Present each part separately and say which robot model it used.</td></tr>
+<tr><td>Start the flip from front-wheel contact with the wall instead of the IR distance</td><td>Realistic</td><td>Start the flip at a fixed pitch, or put the IR sensors back as inputs.</td></tr>
+<tr><td>At least half of floor starts land on the wall, on the measured robot</td><td>Ambitious</td><td>Start more episodes partway through the flip, or use the copied controller to start the flip.</td></tr>
+<tr><td>Rerun the PhysX flip controller with the measured robot</td><td>Realistic</td><td>Report its results next to the robot values it used.</td></tr>
+<tr><td>Drive-to-point success of at least 50%</td><td>Ambitious</td><td>Report how often the robot ends within 0.5 m, which is 79% now.</td></tr>
+<tr><td>One run that drives to the wall and then climbs</td><td>Ambitious</td><td>Show driving and climbing as two separate demos.</td></tr>
+<tr><td>Videos of every behavior</td><td>Realistic</td><td>None needed: we can record from any trained policy.</td></tr>
+</table>
+</div>
+
+<h3>Additional Results: Isaac Sim Trials on Unity</h3>
+<p>We tested floor travel and wall height on the earlier 4 kg PhysX chassis. The navigation policy settled at three of six held-out goals. On the 3 m floor command, it finished 0.9 mm past the target but exceeded the speed tolerance during the final 0.75 s. On the 1.30 m wall command, it climbed from 0.712 m to 1.293 m and passed the settling check.</p>
+<p>After training specifically for stationary holds, peak height drift over eight seconds fell from 27.81 mm to 0.73 mm at 0.762 m and from 28.32 mm to 0.82 mm at 1.962 m. Both holds began upright with the motors at trim and no external disturbance. The recordings show separate trials. An uninterrupted approach, flip and climb remains a final goal.</p>
+<figure>
+<video src="assets/videos/analytical-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Analytical controller. The chassis reaches vertical in 0.93 s. Quarter-speed playback. <a href="assets/videos/analytical-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/imitation-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Imitation policy. The network commands the two gimbals and reaches vertical in 0.91 s. Quarter-speed playback. <a href="assets/videos/imitation-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/contact-rl-flip.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Contact-force RL. The flip takes longer as the policy maintains wheel load for more of the transition. Quarter-speed playback. <a href="assets/videos/contact-rl-flip.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/floor-3m.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Floor navigation. The chassis reverses thrust to brake near the 3 m goal. <a href="assets/videos/floor-3m.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/wall-climb.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Wall climb. The robot starts upright and settles near the commanded height of 1.30 m. <a href="assets/videos/wall-climb.mp4">Open MP4</a></figcaption>
+</figure>
+<figure>
+<video src="assets/videos/stationary-wall-hold.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Stationary wall hold. Peak drift stays within 0.82 mm over eight seconds at 1.962 m. <a href="assets/videos/stationary-wall-hold.mp4">Open MP4</a></figcaption>
+</figure>
 
 <h2>Milestone 1 Update (Nov 22)</h2>
 
