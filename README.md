@@ -1,5 +1,7 @@
 # RL for Wall Climbing Robot
 
+[![RL flip-up in Isaac Sim](submission/videos/contact-rl-flip.gif)](submission/README.md)
+
 **[Watch the submission videos and see the results](submission/README.md)**
 
 
